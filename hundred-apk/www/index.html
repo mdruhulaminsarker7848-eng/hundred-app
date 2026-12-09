@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>হান্ড্রেড – খেলার হিসাব</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🃏</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#eaf0ec; --sf:#ffffff; --ink:#13241d; --mute:#5d7068; --line:#d5e0da;
+  --ac:#1d6b52; --acink:#ffffff; --win:#1d6b52; --loss:#b3261e; --lead:#fff1c2; --leadink:#5a4300;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0e1b16; --sf:#16291f; --ink:#e4efe9; --mute:#92a89d; --line:#26402f;
+    --ac:#58c79a; --acink:#08201a; --win:#6fdcae; --loss:#ff8f86; --lead:#4a3b0b; --leadink:#ffe69a;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0e1b16; --sf:#16291f; --ink:#e4efe9; --mute:#92a89d; --line:#26402f;
+  --ac:#58c79a; --acink:#08201a; --win:#6fdcae; --loss:#ff8f86; --lead:#4a3b0b; --leadink:#ffe69a;
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri","Noto Sans Bengali","Kalpurush",system-ui,sans-serif;font-size:16px;line-height:1.5}
+main{max-width:560px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:22px;margin:6px 0 2px}
+h2{font-size:17px;margin:0 0 10px}
+p.sub{margin:0 0 14px;color:var(--mute);font-size:14px}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--sf);color:var(--ink);padding:9px 14px;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--ac);color:var(--acink);border-color:var(--ac);font-weight:700;width:100%}
+button.ghost{background:transparent;color:var(--mute)}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;width:100%}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.row input{flex:1}
+.row .x{width:44px;padding:0;color:var(--loss)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools button{flex:1}
+.score{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);margin-bottom:8px}
+.score .nm{flex:1;font-weight:500;overflow-wrap:anywhere}
+.score .tot{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.score.lead{background:var(--lead);color:var(--leadink);border-color:transparent}
+.tag{font-size:12px;background:var(--leadink);color:var(--lead);border-radius:99px;padding:1px 9px;margin-left:6px;white-space:nowrap}
+.neg{color:var(--loss)} .pos{color:var(--win)}
+.in{display:grid;grid-template-columns:1fr 84px 84px;gap:8px;align-items:center;margin-bottom:8px}
+.in.hd{font-size:13px;color:var(--mute);margin-bottom:4px}
+.in input{text-align:center;padding:9px 4px}
+.prev{grid-column:1/-1;font-size:13px;margin:-4px 0 4px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:500}
+td small{display:block;color:var(--mute);font-size:11px}
+.banner{background:var(--ac);color:var(--acink);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-weight:700}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+  <h1>হান্ড্রেড – খেলার হিসাব</h1>
+  <p class="sub">ডাক আর তোলা পয়েন্ট লিখুন, যোগ-বিয়োগ নিজে হবে।</p>
+
+  <section id="setup" class="card">
+    <h2>খেলোয়াড়</h2>
+    <div id="names"></div>
+    <div class="tools" style="margin-bottom:12px">
+      <button id="add">+ খেলোয়াড় যোগ</button>
+    </div>
+    <label for="target" class="sub" style="display:block;margin-bottom:4px">লক্ষ্য পয়েন্ট (না চাইলে ফাঁকা রাখুন)</label>
+    <input id="target" inputmode="numeric" placeholder="যেমন ১০০০" style="margin-bottom:14px">
+    <button id="start" class="pri">খেলা শুরু</button>
+  </section>
+
+  <section id="game" class="hide">
+    <div id="banner" class="banner hide"></div>
+    <div class="card"><h2>মোট পয়েন্ট</h2><div id="board"></div></div>
+
+    <div class="card">
+      <h2>নতুন রাউন্ড</h2>
+      <div class="in hd"><span></span><span style="text-align:center">ডাক</span><span style="text-align:center">তুলেছে</span></div>
+      <div id="entry"></div>
+      <button id="save" class="pri" style="margin-top:6px">রাউন্ড সেভ করুন</button>
+    </div>
+
+    <div class="card">
+      <h2>রাউন্ডের তালিকা</h2>
+      <div class="scroll" id="hist"></div>
+    </div>
+
+    <div class="tools">
+      <button id="undo">শেষ রাউন্ড বাতিল</button>
+      <button id="reset" class="ghost">নতুন খেলা</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var KEY="hundred-v1", S={players:["","",""],target:0,rounds:[],started:false};
+  var $=function(i){return document.getElementById(i)};
+  function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.players)S=o}}catch(e){}}
+  function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  function bn(n){try{return Number(n).toLocaleString("bn-BD",{useGrouping:false})}catch(e){return String(n)}}
+  function num(v){
+    var m="০১২৩৪৫৬৭৮৯";
+    v=String(v||"").replace(/[০-৯]/g,function(c){return m.indexOf(c)});
+    var n=parseInt(v,10);return isNaN(n)?0:Math.max(0,n);
+  }
+  function pts(r,i){var b=r.bids[i],g=r.got[i];return g>=b?b:-b}
+  function totals(){return S.players.map(function(_,i){return S.rounds.reduce(function(s,r){return s+pts(r,i)},0)})}
+  function sg(n){return (n>0?"+":n<0?"−":"")+bn(Math.abs(n))}
+
+  function drawNames(){
+    var h="";
+    S.players.forEach(function(p,i){
+      h+='<div class="row"><input data-i="'+i+'" value="'+p.replace(/"/g,"&quot;")+'" placeholder="খেলোয়াড় '+bn(i+1)+'" aria-label="খেলোয়াড় '+bn(i+1)+'">'+
+         (S.players.length>2?'<button class="x" data-del="'+i+'" aria-label="বাদ দিন">×</button>':'')+'</div>';
+    });
+    $("names").innerHTML=h;
+    $("add").style.display=S.players.length>=8?"none":"";
+  }
+  function nm(i){return S.players[i]||("খেলোয়াড় "+bn(i+1))}
+
+  function drawEntry(){
+    var h="";
+    S.players.forEach(function(_,i){
+      h+='<div class="in"><span>'+esc(nm(i))+'</span>'+
+         '<input inputmode="numeric" data-b="'+i+'" aria-label="'+esc(nm(i))+' ডাক" placeholder="০">'+
+         '<input inputmode="numeric" data-g="'+i+'" aria-label="'+esc(nm(i))+' তুলেছে" placeholder="০"></div>'+
+         '<div class="prev" id="pv'+i+'"></div>';
+    });
+    $("entry").innerHTML=h;
+  }
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+  function preview(){
+    S.players.forEach(function(_,i){
+      var b=num(document.querySelector('[data-b="'+i+'"]').value);
+      var gEl=document.querySelector('[data-g="'+i+'"]');
+      var g=num(gEl.value), el=$("pv"+i);
+      if(!b&&!g){el.textContent="";return}
+      var p=g>=b?b:-b;
+      el.innerHTML=g>=b?'মিলেছে: <b class="pos">'+sg(p)+'</b>':'মেলেনি: <b class="neg">'+sg(p)+'</b>';
+    });
+  }
+
+  function drawBoard(){
+    var t=totals(), min=Math.min.apply(null,t), h="";
+    var showLead=S.rounds.length>0;
+    S.players.forEach(function(_,i){
+      var lead=showLead&&t[i]===min;
+      h+='<div class="score'+(lead?" lead":"")+'"><span class="nm">'+esc(nm(i))+(lead?'<span class="tag">আগে কার্ড ছাড়বে</span>':'')+'</span>'+
+         '<span class="tot'+(t[i]<0&&!lead?" neg":"")+'">'+(t[i]<0?"−":"")+bn(Math.abs(t[i]))+'</span></div>';
+    });
+    $("board").innerHTML=h;
+    var b=$("banner");
+    if(S.target>0){
+      var mx=Math.max.apply(null,t);
+      if(mx>=S.target){
+        var w=[];t.forEach(function(v,i){if(v===mx)w.push(nm(i))});
+        b.textContent="লক্ষ্য পূরণ! এগিয়ে আছে: "+w.join(", ")+" ("+bn(mx)+")";
+        b.classList.remove("hide");return;
+      }
+    }
+    b.classList.add("hide");
+  }
+
+  function drawHist(){
+    if(!S.rounds.length){$("hist").innerHTML='<p class="sub" style="margin:0">এখনো কোনো রাউন্ড নেই। উপরে ডাক ও তোলা পয়েন্ট লিখে সেভ করুন।</p>';return}
+    var h='<table><tr><th>#</th>'+S.players.map(function(_,i){return'<th>'+esc(nm(i))+'</th>'}).join("")+'</tr>';
+    S.rounds.forEach(function(r,k){
+      h+='<tr><td>'+bn(k+1)+'</td>'+S.players.map(function(_,i){
+        var p=pts(r,i);
+        return'<td><b class="'+(p<0?"neg":"pos")+'">'+sg(p)+'</b><small>ডাক '+bn(r.bids[i])+' / '+bn(r.got[i])+'</small></td>';
+      }).join("")+'</tr>';
+    });
+    $("hist").innerHTML=h+'</table>';
+  }
+
+  function show(){
+    $("setup").classList.toggle("hide",S.started);
+    $("game").classList.toggle("hide",!S.started);
+    if(S.started){drawBoard();drawEntry();drawHist()}else drawNames();
+    $("target").value=S.target?String(S.target):"";
+  }
+
+  $("names").addEventListener("input",function(e){var i=e.target.getAttribute("data-i");if(i!==null){S.players[+i]=e.target.value;persist()}});
+  $("names").addEventListener("click",function(e){var d=e.target.getAttribute("data-del");if(d!==null){S.players.splice(+d,1);persist();drawNames()}});
+  $("add").onclick=function(){if(S.players.length<8){S.players.push("");persist();drawNames()}};
+  $("start").onclick=function(){
+    S.players=S.players.map(function(p,i){return p.trim()||("খেলোয়াড় "+bn(i+1))});
+    S.target=num($("target").value);S.rounds=[];S.started=true;persist();show();
+  };
+  $("entry").addEventListener("input",preview);
+  $("save").onclick=function(){
+    var bids=[],got=[],any=false;
+    S.players.forEach(function(_,i){
+      var b=num(document.querySelector('[data-b="'+i+'"]').value),g=num(document.querySelector('[data-g="'+i+'"]').value);
+      bids.push(b);got.push(g);if(b||g)any=true;
+    });
+    if(!any){alert("ডাক ও তোলা পয়েন্ট লিখুন।");return}
+    S.rounds.push({bids:bids,got:got});persist();show();window.scrollTo(0,0);
+  };
+  $("undo").onclick=function(){
+    if(!S.rounds.length)return;
+    if(confirm("শেষ রাউন্ড বাতিল করবেন?")){S.rounds.pop();persist();show()}
+  };
+  $("reset").onclick=function(){
+    if(confirm("পুরো খেলা মুছে নতুন খেলা শুরু করবেন?")){S.started=false;S.rounds=[];persist();show()}
+  };
+
+  load();show();
+})();
+</script>
+</body>
+</html>
